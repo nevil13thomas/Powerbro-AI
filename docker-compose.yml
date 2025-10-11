@@ -1,0 +1,79 @@
+services:
+  chromadb:
+    image: chromadb/chroma:0.4.24
+    container_name: monty-k-base-chromadb
+    ports:
+      - "8000:8000"
+    volumes:
+      - chroma_data:/chroma/db
+    environment:
+      - PERSIST_DIRECTORY=/chroma/db
+      - CHROMA_TELEMETRY_ENABLED=false
+    healthcheck:
+      test: ["CMD", "python", "-c", "import http.client; conn = http.client.HTTPConnection('localhost', 8000); conn.request('GET', '/api/v1/heartbeat'); exit(0 if conn.getresponse().status == 200 else 1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: monty-k-base-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+    tty: true
+
+  preprocessor_service:
+    build: ./services/preprocessor-service
+    container_name: monty-k-base-preprocessor
+    working_dir: /app
+    volumes:
+      - ./data/source_pdf_docs:/app/data/source_pdf_docs
+      - ./data/converted_txt_files:/app/data/converted_txt_files
+      - ./data/processed_files.txt:/app/data/processed_files.txt
+      - ./services/preprocessor-service/scripts:/app/scripts
+      - ./services/preprocessor-service/tests:/app/tests
+    stdin_open: true
+    tty: true
+    depends_on:
+      chromadb:
+        condition: service_healthy
+    command: ["bash", "./scripts/entrypoint.sh"]
+
+  ingestor_service:
+    build: ./services/ingestor-service
+    container_name: monty-k-base-ingestor
+    depends_on:
+      chromadb:
+        condition: service_healthy
+    volumes:
+      - chroma_data:/chroma/db
+      - ./services/ingestor-service:/app
+      - ./data:/app/data
+    environment:
+      - CHROMA_HOST=chromadb
+      - CHROMA_PORT=8000
+      - COLLECTION_NAME=monty_k_base
+    command: ["python3", "ingestor.py"]
+
+  query_service:
+    build: ./services/query-service
+    container_name: monty-k-base-query
+    depends_on:
+      chromadb:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - PYTHONUNBUFFERED=1
+    command: ["uvicorn", "query:app", "--host", "0.0.0.0", "--port", "8080"]
+
+volumes:
+  chroma_data:
+  ollama_data:

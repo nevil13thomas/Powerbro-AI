@@ -1,0 +1,14 @@
+# requirements.txt
+fastapi
+uvicorn[standard]
+python-dotenv
+sentence-transformers
+# We specify a CPU-only version of torch to keep the image size smaller
+torch --index-url https://download.pytorch.org/whl/cpu
+# The official client for ChromaDB
+chromadb==0.4.24
+httpx
+numpy<2.0
+# --- Testing Dependencies ---
+pytest
+pytest-asyncio

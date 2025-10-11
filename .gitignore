@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+.env
+venv/
+.vscode/
+
+# Data
+data/chroma_data/
+ollama_data/
+n8n_data/
+
+# macOS
+.DS_Store
