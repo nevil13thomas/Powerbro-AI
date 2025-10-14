@@ -80,15 +80,16 @@ class QueryResponse(BaseModel):
 
 # --- PROMPT TEMPLATE ---
 PROMPT_TEMPLATE = """
-You are a strict knowledge assistant for Monty K-Base.
+You are a strict knowledge assistant.
 
 Rules:
+- If it is a just a greeting, greet back the user and stop there.
 - ONLY use the text provided in the context below.
-- Provide a concise, clear answer in one paragraph.
+- Provide a concise, clear answer.
 - Do NOT include file names, hashes, or metadata.
 - Do NOT make assumptions or use prior knowledge.
 - If the answer cannot be found in the context, respond exactly:
-"I do not have enough information from the provided documents to answer that question."
+"I do not have enough information in my knowledge base to answer that question."
 
 Context:
 {context}

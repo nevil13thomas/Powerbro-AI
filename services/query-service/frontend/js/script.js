@@ -15,7 +15,7 @@ function appendThinking() {
   loader.className = 'thinking';
   const status = document.createElement('div');
   status.className = 'status';
-  status.textContent = '🤔 Thinking... or maybe cooking something up!';
+  status.textContent = '🤔 Thinking!';
   const wrap = document.createElement('div');
   wrap.appendChild(loader);
   wrap.appendChild(status);
@@ -44,10 +44,10 @@ async function sendQuery() {
 
     const data = await res.json();
     chatContainer.removeChild(loader);
-    appendMessage('bot', data.answer || "⚠️ No answer field in response");
+    appendMessage('bot', data.answer || "⚠️Sorry, No answer field in response");
   } catch (err) {
     chatContainer.removeChild(loader);
-    appendMessage('bot', '⚠️ Could not reach server: ' + err.message);
+    appendMessage('bot', '⚠️Sorry, Could not reach server: ' + err.message);
   }
 }
 
